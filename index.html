@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Implicit Topology Learning for Entanglement-Aware Garment Retrieval</title>
+  <meta name="description"
+    content="Implicit Topology Learning for Entanglement-Aware Retrieval from Garment Piles. A learning framework that models physical coupling without explicit annotations.">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Floating Navigation Bar -->
+  <nav class="navbar">
+    <a href="#" class="nav-brand">Implicit Topology Learning</a>
+    <ul class="nav-links">
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#citation">Citation</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero container animated">
+    <div class="hero-tag">Robotics · Deformable Manipulation</div>
+    <h1 class="hero-title">Implicit Topology Learning for Entanglement-Aware Retrieval from Garment Piles</h1>
+
+    <!-- Anonymous / Author Disclosure Toggle -->
+    <div class="authors-section">
+      <button class="authors-disclosure-btn" id="toggle-authors" aria-label="Toggle Author Information">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Toggle Author Information</span>
+      </button>
+
+      <!-- Anonymous State (Default) -->
+      <div class="anon-text" id="authors-anon">Anonymous Authors</div>
+
+      <!-- Disclosed State (Hidden by default) -->
+      <!-- <div class="author-block" id="authors-disclosed">
+        <div class="author-list">
+          <div class="author-item">
+            <div class="author-name">Zhiwen Tu<sup>1</sup></div>
+            <div class="author-inst">Jilin University</div>
+          </div>
+          <div class="author-item">
+            <div class="author-name">Yixing Gao<sup>1,2,*</sup></div>
+            <div class="author-inst">Jilin University</div>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">
+          <sup>1</sup> School of Artificial Intelligence, Jilin University, China.<br>
+          <sup>2</sup> Engineering Research Center of Knowledge-Driven Human-Machine Intelligence, Ministry of Education, China.<br>
+          <sup>*</sup> Corresponding author. Email: <a href="mailto:gaoyixing@jlu.edu.cn" style="color: var(--primary); text-decoration: none;">gaoyixing@jlu.edu.cn</a>
+        </p>
+      </div> -->
+    </div>
+
+    <!-- Quick Links -->
+    <!-- <div class="paper-links">
+      <a href="#" class="btn-link btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        Paper PDF
+      </a>
+      <a href="https://github.com" target="_blank" class="btn-link btn-outline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+          </path>
+        </svg>
+        GitHub Code
+      </a>
+      <a href="#videos" class="btn-link btn-outline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="23 7 16 12 23 17 23 7"></polygon>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+        Robot Videos
+      </a>
+    </div> -->
+  </header>
+
+  <!-- Teaser & Abstract Container -->
+  <main class="container">
+
+    <!-- Abstract Section -->
+    <section id="abstract" class="section glass-panel">
+      <h2 class="section-title">Abstract</h2>
+      <p class="abstract-text">
+        Retrieving garments one by one from cluttered piles is a representative household manipulation task. Its core
+        difficulty arises from garment deformability and from complex occlusion, contact, and entanglement relationships
+        in piled configurations. Grasping one garment can propagate motion through the pile and induce large,
+        uncontrollable displacements of surrounding garments, increasing the chance of failed or multi-item retrieval.
+        Existing methods often focus on recognition and affordance prediction, but less explicitly reason about
+        inter-garment physical coupling during retrieval.
+      </p>
+      <p class="abstract-text abstract-text--secondary">
+        In this paper, we propose an <strong>implicit topology learning</strong> retrieval framework that learns
+        structured representations of physical coupling without explicit physics modeling or topology annotations. We
+        introduce a <strong>displacement-response prediction proxy task</strong>, using grasp-induced response values as
+        supervision to encourage the model to infer an implicit physical topology among garment instances. Based on the
+        learned topology, we design a topology-guided MEF retrieval and adaptation strategy: it prioritizes garments
+        with lower predicted disturbance when the pile admits a confident retrieval target, and triggers a lightweight
+        pick-and-place adaptation when all candidates remain strongly coupled or topologically ambiguous. Experiments
+        across Sofa, Basket, and Washing Machine scenarios show improved retrieval success rates, while real-world tests
+        provide preliminary evidence of sim-to-real transfer.
+      </p>
+    </section>
+
+    <!-- Key Contributions / Features -->
+    <section class="section">
+      <h2 class="section-title">Key Contributions</h2>
+      <div class="features-grid">
+        <!-- Card 1 -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+              </path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <h3 class="feature-title">Implicit Coupling Topology</h3>
+          <p>We represent the pile as an instance graph. Attention-based message passing integrates PointNet++ features
+            with pairwise geometric constraints to infer inter-garment coupling.</p>
+        </div>
+        <!-- Card 2 -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+              </path>
+            </svg>
+          </div>
+          <h3 class="feature-title">Self-Supervised Proxy Task</h3>
+          <p>Learns topology strengths using physical outcomes (interaction-induced displacement responses of non-target
+            items) rather than manual annotations.</p>
+        </div>
+        <!-- Card 3 -->
+        <div class="glass-panel feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <h3 class="feature-title">Topology-Guided Control</h3>
+          <p>Applies Minimum-Entanglement-First (MEF) ordering for direct retrievals, and schedules cost-minimized
+            pick-and-place adaptation for complex, entangled states.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology Section -->
+    <section id="method" class="section glass-panel pipeline-panel">
+      <h2 class="section-title">Methodology Pipeline</h2>
+      <div class="pipeline-img-wrapper">
+        <img src="images/methods.png"
+          alt="Framework Pipeline diagram showing PointNet++ encoding, GNN GAT message passing, displacement proxy supervision, and MEF inference scheduling.">
+      </div>
+      <div class="pipeline-steps">
+        <div class="step-card">
+          <div class="step-number">Stage A</div>
+          <h4 class="step-title">Graph Construction</h4>
+          <p>Segments pile into instances, extracts 3D features via PointNet++, and embeds pairwise relative centroids
+            and projected overlap IoU as geometric edge priors.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">Stage B</div>
+          <h4 class="step-title">Topology Modeling</h4>
+          <p>Passes GNN nodes through edge-injected attention layers, normalizing output weights to model directed
+            inter-garment coupling influence.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">Stage C</div>
+          <h4 class="step-title">Proxy Task Training</h4>
+          <p>Supervises intermediate attention weights via grasp-induced Chamfer distance displacement responses of
+            surrounding garments in simulation.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">Stage D</div>
+          <h4 class="step-title">Inference & Control</h4>
+          <p>Converts topology columns into entanglement out-degree scores. Orders retrieval by
+            Minimum-Entanglement-First, or triggers localized pick-and-place adaptation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Robot Demonstration Videos -->
+    <section id="videos" class="section glass-panel">
+      <h2 class="section-title">Real-World Robot Demonstrations</h2>
+      <p class="section-lead">
+        We deploy the trained network on a physical Baxter robot. Toggle the tabs below to watch sequential retrieval
+        demonstrations across washing machine, laundry basket, and tabletop environments.
+      </p>
+
+      <div class="tabs-container">
+        <!-- Tab Switch Header -->
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-tab="washing-machine">Washing Machine</button>
+          <button class="tab-btn" data-tab="basket">Laundry Basket</button>
+          <button class="tab-btn" data-tab="desk">Tabletop Clutter</button>
+        </div>
+
+        <!-- Tab Contents: Washing Machine -->
+        <div class="tab-content active" id="tab-washing-machine">
+          <div class="video-grid">
+            <div class="video-card">
+              <div class="video-wrapper">
+                <video autoplay loop muted playsinline aria-label="Washing Machine Real-world Trial 1">
+                  <source src="videos/wm_0.mov" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+              <div class="video-info">
+                <span class="video-badge badge-success">MEF Sequence 1 (4x)</span>
+                <h3 class="video-title">Washing Machine Retrieval</h3>
+                <p class="video-desc">Baxter sequentially retrieves highly deformable clothes from a confined washing
+                  machine tub, minimizing wall friction and boundary entanglements.</p>
+              </div>
+            </div>
+            <div class="video-card">
+              <div class="video-wrapper">
+                <video autoplay loop muted playsinline aria-label="Washing Machine Real-world Trial 2">
+                  <source src="videos/wm_1.mov" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+              <div class="video-info">
+                <span class="video-badge badge-success">MEF Sequence 2 (4x)</span>
+                <h3 class="video-title">Adaptive Target Extraction</h3>
+                <p class="video-desc">Using predicted attention values to schedule actions, the robot avoids extracting
+                  clothes that propagate large displacements to neighboring items.</p>
+              </div>
+            </div>
+          </div>
+          <!-- <div class="video-card sim-highlight-card">
+            <div class="sim-media">
+              <img src="videos/washmachine_10x.gif" alt="Washing Machine simulation time-lapse">
+            </div>
+            <div class="sim-info">
+              <span class="video-badge badge-adapt">Simulation Time-lapse (10x)</span>
+              <h3 class="video-title">Washing Machine — Sim Clearance</h3>
+              <p class="video-desc">Simulated evaluation environment demonstrating continuous interaction-driven learning
+                and MEF clearing sequences in Isaac Sim.</p>
+            </div>
+          </div> -->
+        </div>
+
+        <!-- Tab Contents: Basket -->
+        <div class="tab-content" id="tab-basket">
+          <div class="video-grid">
+            <div class="video-card">
+              <div class="video-wrapper">
+                <video autoplay loop muted playsinline aria-label="Laundry Basket Real-world Trial 1">
+                  <source src="videos/basket_0.mp4" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+              <div class="video-info">
+                <span class="video-badge badge-success">Trial A (4x)</span>
+                <h3 class="video-title">Container Clearance</h3>
+                <p class="video-desc">Clearance sequence from a tall laundry basket. The boundaries constrain
+                  displacements, which our network models dynamically.</p>
+              </div>
+            </div>
+            <div class="video-card">
+              <div class="video-wrapper">
+                <video autoplay loop muted playsinline aria-label="Laundry Basket Real-world Trial 2">
+                  <source src="videos/basket_1.mp4" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+              <div class="video-info">
+                <span class="video-badge badge-success">Trial B (4x)</span>
+                <h3 class="video-title">Displacement Mitigation</h3>
+                <p class="video-desc">By predicting which clothing node has the minimum out-degree coupling weight, the
+                  gripper bypasses entangled candidates.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Contents: Tabletop Clutter -->
+        <div class="tab-content" id="tab-desk">
+          <div class="video-grid">
+            <div class="video-card">
+              <div class="video-wrapper">
+                <video autoplay loop muted playsinline aria-label="Tabletop Clutter Real-world Trial 1">
+                  <source src="videos/desk_0.mp4" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+              <div class="video-info">
+                <span class="video-badge badge-success">Trial A (4x)</span>
+                <h3 class="video-title">Open Space Tabletop</h3>
+                <p class="video-desc">Tabletop cluttered configuration. In open spaces, force propagation is mainly
+                  governed by surface overlaps and friction layers.</p>
+              </div>
+            </div>
+            <div class="video-card">
+              <div class="video-wrapper">
+                <video autoplay loop muted playsinline aria-label="Tabletop Clutter Real-world Trial 2">
+                  <source src="videos/desk_1.mp4" type="video/mp4">
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+              <div class="video-info">
+                <span class="video-badge badge-success">Trial B (4x)</span>
+                <h3 class="video-title">Sequential Execution</h3>
+                <p class="video-desc">Successful sequential sorting using centroid grasping, leveraging PointNet++
+                  instance node embeddings and GNN priors.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quantitative Results -->
+    <section id="results" class="section glass-panel">
+      <h2 class="section-title">Experimental Results</h2>
+
+      <div class="results-grid">
+        <!-- Left Column: Tables -->
+        <div>
+          <!-- Table 1: Simulation -->
+          <h3 class="results-subtitle">Simulation Retrieval Success Rates</h3>
+          <div class="table-wrapper table-wrapper--spaced">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Sofa (Planar)</th>
+                  <th>Basket (Open)</th>
+                  <th>Washing Machine</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Where2Act</td>
+                  <td class="val-baseline">64.3%</td>
+                  <td class="val-baseline">62.4%</td>
+                  <td class="val-baseline">58.5%</td>
+                </tr>
+                <tr>
+                  <td>Support-M</td>
+                  <td class="val-baseline">78.4%</td>
+                  <td class="val-baseline">68.4%</td>
+                  <td class="val-baseline">56.2%</td>
+                </tr>
+                <tr>
+                  <td>GPT-Fabric-M</td>
+                  <td class="val-baseline">40.8%</td>
+                  <td class="val-baseline">38.4%</td>
+                  <td class="val-baseline">46.3%</td>
+                </tr>
+                <tr>
+                  <td>GarmentPile</td>
+                  <td class="val-baseline">81.9%</td>
+                  <td class="val-baseline">79.2%</td>
+                  <td class="val-baseline">80.5%</td>
+                </tr>
+                <tr class="highlight">
+                  <td>Ours (Implicit Topology)</td>
+                  <td class="val-ours">89.2%</td>
+                  <td class="val-ours">87.3%</td>
+                  <td class="val-ours">81.1%</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="results-caption">Single-step retrieval success rates evaluated across 1,000 randomized
+              simulation trials in Isaac Sim.</div>
+          </div>
+
+          <!-- Table 2: Real World -->
+          <h3 class="results-subtitle">Real-World Robot Evaluation</h3>
+          <div class="table-wrapper">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Tabletop (Desk)</th>
+                  <th>Laundry Basket</th>
+                  <th>Washing Machine</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Where2Act</td>
+                  <td class="val-baseline">10 / 15</td>
+                  <td class="val-baseline">8 / 15</td>
+                  <td class="val-baseline">9 / 15</td>
+                </tr>
+                <tr>
+                  <td>Support-M</td>
+                  <td class="val-baseline">12 / 15</td>
+                  <td class="val-baseline">9 / 15</td>
+                  <td class="val-baseline">8 / 15</td>
+                </tr>
+                <tr>
+                  <td>GPT-Fabric-M</td>
+                  <td class="val-baseline">7 / 15</td>
+                  <td class="val-baseline">6 / 15</td>
+                  <td class="val-baseline">6 / 15</td>
+                </tr>
+                <tr>
+                  <td>GarmentPile</td>
+                  <td class="val-baseline">13 / 15</td>
+                  <td class="val-baseline">12 / 15</td>
+                  <td class="val-baseline">12 / 15</td>
+                </tr>
+                <tr class="highlight">
+                  <td>Ours (Implicit Topology)</td>
+                  <td class="val-ours">88 / 100</td>
+                  <td class="val-ours">85 / 100</td>
+                  <td class="val-ours">84 / 100</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="results-caption">Evaluated with a significantly larger test set (100 trials) on a physical
+              Baxter manipulator robot.</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Image and description -->
+        <!-- <div style="display: flex; flex-direction: column; justify-content: center;">
+          <h3 style="font-family: var(--font-title); color: var(--text-bright); font-size: 1.25rem; margin-bottom: 12px; text-align: center;">Ground-Truth vs. Predicted Coupling</h3>
+          <div class="interpret-img-wrapper" style="margin-bottom: 15px;">
+            <img src="images/pearson.png" alt="Pearson alignment chart comparing predicted attention weights (yellow) and actual displacement response values (green)">
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-muted); text-align: justify; line-height: 1.6;">
+            We evaluate the interpretability of our implicit GNN attention values. 
+            For a selected grasp target, we compare the column weights in the predicted topology matrix (yellow bars) against the actual physical displacement response values (green bars) of the other surrounding garments. 
+            The high consistency shows that our self-supervised displacement-response prediction proxy task successfully guides the model to learn physically meaningful topological coupling, without requiring explicit manual topology annotations.
+          </p>
+        </div> -->
+      </div>
+    </section>
+
+    <!-- BibTeX Citation -->
+    <!-- <section id="citation" class="section glass-panel citation-panel">
+      <div class="citation-header">
+        <h2 class="citation-title">BibTeX Citation</h2>
+        <button class="copy-btn" id="btn-copy-bib" aria-label="Copy BibTeX Citation">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Copy BibTeX</span>
+        </button>
+      </div>
+      <div class="citation-box">
+        <pre><code id="bibtex-content"></code></pre>
+      </div>
+    </section> -->
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <p class="footer-brand">Implicit Topology Learning</p>
+      <p class="footer-copy">&copy; 2026 Implicit Topology Learning Authors</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
